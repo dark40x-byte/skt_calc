@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>부산담당 얼마GO!</title>
+
+  <!-- PWA 앱 설치 설정 -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#021033" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="부산담당 얼마GO!" />
+  <link rel="icon" type="image/png" href="./192.png" />
+  <link rel="apple-touch-icon" href="./180.png" />
+
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #3b5bdb;
+      --primary-soft: #edf2ff;
+      --accent: #0ca678;
+      --accent-soft: #e6fcf5;
+      --warn-soft: #fff9db;
+      --warn-text: #9c6500;
+      --danger: #e03131;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    body.dark {
+      --bg: #111827;
+      --card: #1f2937;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #374151;
+      --primary: #60a5fa;
+      --primary-soft: #1e3a8a;
+      --accent: #34d399;
+      --accent-soft: #064e3b;
+      --warn-soft: #422006;
+      --warn-text: #fde68a;
+      --danger: #f87171;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 110px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+      font-weight: 700;
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .btn-icon {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 20px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-install {
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .badge-green {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .line-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(148, 163, 184, 0.04);
+    }
+    .line-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin: 8px 0 4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.08);
+    }
+    .direct-discount-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+    }
+    .direct-discount-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .direct-discount-sub {
+      font-size: 11px;
+      color: var(--text);
+      margin-top: 4px;
+      opacity: 0.85;
+    }
+    .line-discount-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin: 4px 0 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .plan-detail-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .plan-detail-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    .plan-detail-row:last-child { margin-bottom: 0; }
+    .plan-detail-k {
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .plan-detail-v {
+      text-align: right;
+      font-weight: 600;
+    }
+    .benefit-pill {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .btn-add {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .seg-btn {
+      padding: 10px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .info-notice {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--warn-soft);
+      color: var(--warn-text);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .guide-toggle {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .guide-body {
+      display: none;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .guide-body.open { display: block; }
+    .guide-item {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .guide-item:last-child { border-bottom: none; }
+    .bar-wrap { margin-top: 8px; }
+    .bar-row { margin-bottom: 8px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .breakdown-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.04);
+    }
+    .breakdown-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+    .breakdown-row.total {
+      border-top: 1px dashed var(--border);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-box {
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(148, 163, 184, 0.07);
+    }
+    .stat-box .k { font-size: 11px; color: var(--muted); }
+    .stat-box .v { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      z-index: 50;
+    }
+    .sticky-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .final-price {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .btn-copy {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      text-align: center;
+      max-width: 90%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 300;
+    }
+    .toast.show { opacity: 1; }
+
+    /* 앱 설치 안내 모달 팝업 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+      backdrop-filter: blur(2px);
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .modal-env-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn-text);
+      margin-bottom: 10px;
+    }
+    .modal-step-list {
+      background: rgba(148, 163, 184, 0.07);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+    .modal-step-list p {
+      margin: 0 0 8px;
+    }
+    .modal-step-list p:last-child {
+      margin-bottom: 0;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-modal-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-modal-secondary {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .btn-text-muted {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px;
+      text-decoration: underline;
+    }
+  
+    .brand{display:flex;align-items:center;gap:9px;white-space:nowrap}
+    .brand img{border-radius:23%}
+    .brand h1{font-size:17px;letter-spacing:-.65px}
+    .brand p{font-size:11px}
+    header .btn-icon{padding:7px 9px;min-height:36px}
+    header .btn-install{background:#ff921c;color:#041134;border:0}
+    .routes{display:grid;grid-template-columns:1.15fr .85fr 1fr;background:#031236;padding:5px;border-radius:15px;margin-bottom:14px}
+    .routes>*{display:flex;align-items:center;justify-content:center;gap:5px;min-height:43px;font-size:14px;letter-spacing:-.4px;text-decoration:none;font-weight:700;color:white}
+    .routes span{background:#8af1dd;color:#021033;border-radius:11px}
+    .routes b{color:#ffab4e;font-size:16px}
+    .routes a:hover,.routes a:focus-visible{background:#19305a;border-radius:11px}
+    .more{display:block;text-align:center;color:var(--muted);padding:12px;font-size:13px}
+    @media(max-width:389px){header .btn-icon{padding:6px;font-size:11px}.brand h1{font-size:15px}.brand img{width:34px;height:34px}.brand{gap:6px}.routes>*{font-size:13px}}
+    @media(max-width:350px){header{flex-wrap:wrap}.brand h1{font-size:14px}.header-actions{gap:3px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand"><img width="40" height="40" alt="" src="./192.png"><div>
+        <h1>부산담당 얼마GO!</h1><p>SKT · SK브로드밴드</p>
+      </div></div>
+      <div class="header-actions">
+        <button class="btn-icon btn-install" id="installBtn" onclick="handleInstallClick()">📲 앱 설치</button>
+        <button class="btn-icon" id="themeBtn" onclick="toggleTheme()">🌙 눈보호</button>
+      </div>
+    </header>
+    <nav class="routes" aria-label="요금 설계">
+      <span aria-current="page">유무선 결합</span>
+      <a href="https://claire531.github.io/skb_skixrental/" target="_blank" rel="noopener noreferrer" aria-label="SK브로드밴드 렌탈 (새 창)">렌탈 <b>↗</b></a>
+      <a href="https://selecterran-cpu.github.io/HomenService/rate.html" target="_blank" rel="noopener noreferrer" aria-label="SK브로드밴드 매스 요금 계산기 (새 창)">매스 요금 <b>↗</b></a>
+    </nav>
+
+    <!-- 1. 무선 회선 -->
+    <div class="card">
+      <div class="card-title">
+        <span>📱 SKT 휴대폰 회선 & 상세 혜택</span>
+        <span class="badge" id="lineCountBadge">1회선</span>
+      </div>
+      <div id="linesContainer"></div>
+      <button class="btn-add" id="addLineBtn" onclick="addLine()">+ 가족 회선 추가 (최대 5회선)</button>
+    </div>
+
+    <!-- 무선 요금제 상담 가이드 -->
+    <div class="card">
+      <button class="guide-toggle" onclick="toggleGuide()">
+        <span>📖 고객 안내용 무선 요금제 핵심 가이드</span>
+        <span id="guideArrow" style="font-size:12px; color:var(--muted);">펼치기 ▼</span>
+      </button>
+      <div class="guide-body" id="guideBody">
+        <div class="guide-item">
+          <strong>1. 5G · LTE 통합요금제(베스트·라이트) & T플랜 세이브</strong><br>
+          단말기 종류(5G/LTE)와 무관하게 데이터 사용량 기준으로 고를 수 있으며, 가입자의 연령(청소년·청년·만 65세 이상)에 따라 추가 데이터·통화 혜택이 별도 신청 없이 자동 적용됩니다. 3만 원대 실속형 고객에게는 <strong>T플랜 세이브(33,000원)</strong> 선택도 가능합니다.
+        </div>
+        <div class="guide-item">
+          <strong>2. 데이터 소진 후 속도(QoS) 체감 안내</strong><br>
+          • <strong>5Mbps</strong>: 유튜브 1080p 고화질 시청 및 웹서핑 쾌적<br>
+          • <strong>1Mbps</strong>: 카톡, 네이버 검색, 유튜브 480p 일반 화질 무난<br>
+          • <strong>400kbps</strong>: 카톡 메시지, 텍스트 위주 검색 가능 (안심데이터)
+        </div>
+        <div class="guide-item">
+          <strong>3. 연령대별 전용/자동 혜택 요약</strong><br>
+          • <strong>자녀(만 12세 이하)</strong>: ZEM 플랜 가입 시 T청소년안심서비스·국제전화/해외SMS 발신금지 무료 자동 적용<br>
+          • <strong>청소년(만 18세 이하)</strong>: 동일 요금제 가입 시 기본·공유 데이터 자동 확대<br>
+          • <strong>청년(만 19~34세)</strong>: 데이터 자동 추가 + 커피·영화·로밍 50% 할인 혜택<br>
+          • <strong>어르신(만 65세 이상)</strong>: 라이트 39·45 등에서 데이터·영상통화 확대 및 소진 후 속도 최대 1Mbps 상향
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 유선 상품 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🌐 SK브로드밴드 유선 (3년 약정)</span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>인터넷 속도</label>
+          <select id="internetSelect" onchange="calculate()">
+            <option value="0" data-name="미가입">미가입 (0원)</option>
+            <option value="22000" data-name="광랜 100M">100M (22,000원)</option>
+            <option value="33000" data-name="기가라이트 500M" selected>500M (33,000원)</option>
+            <option value="38500" data-name="기가 1G">1G (38,500원)</option>
+          </select>
+        </div>
+        <div>
+          <label>B tv 요금제</label>
+          <select id="tvSelect" onchange="calculate()">
+            <option value="0" data-name="미가입">미가입 (0원)</option>
+            <option value="9900" data-name="B tv 이코노미">이코노미 (9,900원)</option>
+            <option value="13200" data-name="B tv 스탠다드" selected>스탠다드 (13,200원)</option>
+            <option value="17600" data-name="B tv ALL">ALL (17,600원)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>셋톱박스 임대료</label>
+          <select id="stbSelect" onchange="calculate()">
+            <option value="0">미포함 (0원)</option>
+            <option value="4400" selected>일반 셋톱 (4,400원)</option>
+            <option value="6600">스마트3 / AI (6,600원)</option>
+          </select>
+        </div>
+        <div>
+          <label>WiFi 공유기 임대료</label>
+          <select id="wifiSelect" onchange="calculate()">
+            <option value="0" selected>미포함 / 자가 (0원)</option>
+            <option value="1100">기가 WiFi (1,100원)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 유선 바로할인 체크박스 -->
+      <div class="direct-discount-box">
+        <div class="direct-discount-top">
+          <label style="margin:0; font-size:13px; color:var(--accent); display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="directDiscountChk" checked onchange="calculate()" style="width:16px; height:16px;" />
+            유선 '바로할인' 적용 (결합 중복 가능)
+          </label>
+          <span id="directDiscountBadge">-13,200원</span>
+        </div>
+        <div class="direct-discount-sub" id="directDiscountDesc">
+          적용 기준: TV번들(스탠다드 이상) 500M → 월 13,200원 추가 할인 (VAT 포함)
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 결합 유형 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🔗 유무선 결합 할인 선택</span>
+      </div>
+      <div class="seg-group">
+        <button class="seg-btn active" data-bundle="yojeum" onclick="setBundle('yojeum')">요즘가족결합</button>
+        <button class="seg-btn" data-bundle="altteul" onclick="setBundle('altteul')">알뜰한 결합</button>
+      </div>
+
+      <div id="yojeumOpt">
+        <label>휴대폰 할인 배분 방식</label>
+        <select id="distMode" onchange="calculate()">
+          <option value="even">회선별 균등 할인</option>
+          <option value="focus">대표 1회선 몰아주기</option>
+        </select>
+        <div class="info-notice" id="yojeumNotice">
+          • <strong>유무선 결합</strong>: 인터넷(4,400~13,200원)·B tv(1,100원)·휴대폰(1~5회선 3,500~24,000원) 할인.<br>
+          • <strong>무선끼리만 결합(인터넷 미가입)</strong>: 2회선 <strong>6,000원</strong> / 3회선 <strong>15,000원</strong> / 4회선 <strong>20,000원</strong> / 5회선 <strong>24,000원</strong> 할인 (1회선은 단독 결합 불가).
+        </div>
+      </div>
+
+      <div id="altteulOpt" style="display:none;">
+        <div class="info-notice">
+          • <strong>알뜰한 결합</strong>: SKT망 알뜰폰 1회선 + SKB 인터넷/B tv 동일 명의 결합 시 인터넷(4,400~13,200원) 및 B tv(1,100원) 정액 할인이 적용됩니다.
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 결과 비교 및 세부 할인 내역 -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 결합 전 vs 결합 후 비교</span>
+        <span class="badge badge-green" id="saveBadge">월 0원 절약</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-row">
+          <div class="bar-label">
+            <span>할인 전 정상가 합계</span>
+            <strong id="beforeTotalTxt">0원</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="beforeBar" style="width:100%; background:#94a3b8;"></div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">
+            <span>할인 후 최종 월 납부액</span>
+            <strong id="afterTotalTxt" style="color:var(--primary);">0원</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="afterBar" style="width:70%; background:var(--primary);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="breakdown-box">
+        <div class="breakdown-title">💡 월 할인 세부 내역 (VAT 포함)</div>
+        <div class="breakdown-row">
+          <span>선택약정 25% 할인 (무선)</span>
+          <strong id="contractDiscTxt">-0원</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>인터넷 결합 할인</span>
+          <strong id="inetDiscTxt">-0원</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>B tv 결합 할인</span>
+          <strong id="tvDiscTxt">-0원</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>유선 바로할인 (<span id="directTypeLabel">TV번들</span>)</span>
+          <strong id="directDiscTxt" style="color:var(--accent);">-0원</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>휴대폰 결합 할인 (<span id="bundleModeLabel">유무선</span> · <span id="distLabel">균등</span>)</span>
+          <strong id="mobileDiscTxt">-0원</strong>
+        </div>
+        <div class="breakdown-row total">
+          <span>월 총 할인액 합계</span>
+          <span id="totalDiscountTxt">-0원</span>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="k">유선 최종 요금</div>
+          <div class="v" id="wiredFinalTxt">0원</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">무선 최종 요금</div>
+          <div class="v" id="wirelessFinalTxt">0원</div>
+        </div>
+        <div class="stat-box" style="grid-column: span 2;">
+          <div class="k">36개월 누적 절약 금액 (선약 + 바로할인 + 결합)</div>
+          <div class="v" style="color:var(--accent);" id="save36Txt">0원</div>
+        </div>
+      </div>
+    </div>
+    <a class="more" href="https://selecterran-cpu.github.io/HomenService/" target="_blank" rel="noopener noreferrer">SK브로드밴드 통합 페이지 ↗</a>
+  </div>
+
+  <!-- 하단 고정 바 -->
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div>
+        <div style="font-size:11px; color:var(--muted);">월 최종 납부 예상액 (VAT 포함)</div>
+        <div class="final-price" id="stickyFinalTxt">0원</div>
+      </div>
+      <button class="btn-copy" onclick="copyQuote()">📋 견적 복사</button>
+    </div>
+  </div>
+
+  <!-- 앱 설치 안내 모달 팝업 -->
+  <div class="modal-overlay" id="installModal" onclick="if(event.target === this) closeInstallModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">📲 부산담당 얼마GO! 앱 설치 안내</h2>
+        <button class="modal-close" onclick="closeInstallModal()" aria-label="닫기">×</button>
+      </div>
+      <div class="modal-env-badge" id="modalEnvBadge">접속 환경 확인 중...</div>
+      <div class="modal-step-list" id="modalSteps"></div>
+      <div class="modal-actions" id="modalActions"></div>
+      <div class="modal-footer">
+        <button class="btn-text-muted" style="text-decoration:none; font-weight:700;" onclick="closeInstallModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">안내 메시지</div>
+
+  <script>
+    const PLANS = {
+      child: [
+        { name: "ZEM 플랜 스마트", price: 19800, data: "1.5GB + 최대 400kbps", voice: "지정 2회선 무제한 + 그 외 60분 / 문자 기본", share: "공유 불가", note: "만 12세 이하 전용 · T청소년안심서비스 무료" },
+        { name: "ZEM 플랜 베스트", price: 26000, data: "3GB + 최대 400kbps", voice: "집/이동전화 무제한 (영상·부가 100분)", share: "기본 제공량 내 이용", note: "만 12세 이하 전용 · ZEM 앱 데이터 무료" },
+        { name: "ZEM 플랜 퍼펙트", price: 36000, data: "6GB + 최대 1Mbps", voice: "집/이동전화 무제한 (영상·부가 300분)", share: "기본 제공량 내 이용", note: "만 12세 이하 전용 · 1Mbps로 유튜브 480p 시청 가능" }
+      ],
+      teen: [
+        { name: "라이트 39 (청소년)", price: 39000, data: "7.5GB + 최대 400kbps (기본 6GB→1.5GB 추가)", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 데이터 자동 확대", note: "만 18세 이하 자동 혜택 · 데이터 추가 및 충전 지원" },
+        { name: "라이트 45 (청소년)", price: 45000, data: "10.5GB + 최대 400kbps (기본 8GB→2.5GB 추가)", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 데이터 자동 확대", note: "만 18세 이하 자동 혜택 · 중등/고등학생 실속형" },
+        { name: "라이트 55 (청소년)", price: 55000, data: "18GB+ + 최대 1Mbps", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 데이터 확대", note: "소진 후 1Mbps 속도제어 무제한" },
+        { name: "베스트 89 (청소년)", price: 89000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 80GB (일반 60GB→+20GB)", note: "만 18세 이하 테더링 20GB 추가 자동 적용" }
+      ],
+      youth: [
+        { name: "라이트 39 (청년)", price: 39000, data: "7GB + 최대 400kbps (기본 6GB→1GB 추가)", voice: "집/이동전화 무제한 · 문자 기본", share: "기본 제공량 내 이용", note: "만 19~34세 자동 혜택 · 커피/영화/로밍 50% 할인" },
+        { name: "라이트 45 (청년)", price: 45000, data: "10GB + 최대 400kbps (기본 8GB→2GB 추가)", voice: "집/이동전화 무제한 · 문자 기본", share: "기본 제공량 내 이용", note: "만 19~34세 자동 혜택 · 커피/영화/로밍 50% 할인" },
+        { name: "라이트 69 (청년)", price: 69000, data: "160GB + 최대 5Mbps (110GB→50GB 추가)", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 데이터 확대", note: "청년 대용량 특화 · 소진 후 5Mbps(고화질) 무제한" },
+        { name: "베스트 89 (청년)", price: 89000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 80GB (일반 60GB→+20GB)", note: "청년 테더링 +20GB · 커피/영화/로밍 50% 할인" },
+        { name: "베스트 109 (청년)", price: 109000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 120GB (일반 100GB→+20GB)", note: "VIP 멤버십 · 세컨드 디바이스 할인 혜택" }
+      ],
+      senior: [
+        { name: "T플랜 세이브", price: 33000, data: "1.5GB + 최대 400kbps", voice: "집/이동전화 무제한 (영상·부가 100분) · 문자 기본", share: "기본 제공량 내 이용", note: "3만 원대 실속형 · 심야(00~07시) 데이터 75% 할인" },
+        { name: "라이트 39 (어르신)", price: 39000, data: "기본 6GB + 시니어 최대 1.5GB 추가 + 최대 1Mbps", voice: "집/이동전화 무제한 (영상·부가 300분)", share: "기본 제공량 내 이용", note: "만 65세 이상 자동 적용 · 소진 후 속도 1Mbps 상향" },
+        { name: "라이트 45 (어르신)", price: 45000, data: "10.5GB + 최대 1Mbps (기본 8GB→2.5GB 추가)", voice: "집/이동전화 무제한 (영상·부가 100분 추가)", share: "기본 제공량 내 이용", note: "만 65세 이상 자동 적용 · 음성/데이터 동시 확대" },
+        { name: "라이트 55 (어르신)", price: 55000, data: "15GB + 최대 1Mbps", voice: "집/이동전화 무제한 (영상·부가 300분)", share: "공유 4GB", note: "만 65세 이상 · 영상통화 및 데이터 넉넉한 구성" }
+      ],
+      general: [
+        { name: "T플랜 세이브", price: 33000, data: "1.5GB + 최대 400kbps", voice: "집/이동전화 무제한 (영상·부가 100분) · 문자 기본", share: "기본 제공량 내 이용", note: "3만 원대 실속형 · 심야(00~07시) 데이터 75% 할인" },
+        { name: "라이트 39", price: 39000, data: "6GB + 최대 400kbps", voice: "집/이동전화 무제한 · 문자 기본", share: "기본 제공량 내 이용", note: "실속형 통합 요금제 (소진 후 안심데이터)" },
+        { name: "라이트 49", price: 49000, data: "11GB + 최대 400kbps", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 3GB", note: "중저가 통합 요금제 (데이터 충전 가능)" },
+        { name: "라이트 55", price: 55000, data: "15GB + 최대 1Mbps", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 4GB", note: "표준형 통합 요금제 (소진 후 1Mbps)" },
+        { name: "라이트 69", price: 69000, data: "110GB + 최대 5Mbps", voice: "집/이동전화 무제한 · 문자 기본", share: "공유 48GB", note: "대용량 통합 요금제 (소진 후 5Mbps 고화질)" },
+        { name: "베스트 89", price: 89000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 60GB", note: "속도 제한 없는 완전 무제한 요금제" },
+        { name: "베스트 Pro (119)", price: 119000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 120GB", note: "생성형 AI 서비스 또는 OTT 구독 혜택 포함" },
+        { name: "베스트 Max (129)", price: 129000, data: "데이터 완전 무제한", voice: "집/이동전화 무제한 · 문자 기본", share: "공유/테더링 140GB", note: "생성형 AI Pro + 프리미엄 OTT 선택 혜택" }
+      ]
+    };
+
+    let lines = [
+      { id: 1, group: "youth", planIdx: 2, contract25: true }
+    ];
+    let nextId = 2;
+    let bundleType = "yojeum";
+    let deferredPrompt = null;
+
+    function showToast(msg, duration = 2400) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), duration);
+    }
+
+    // PWA 서비스 워커 등록 & 앱 설치 이벤트 처리
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    function isStandaloneApp() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function detectEnv() {
+      const ua = navigator.userAgent;
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      const isAndroid = /Android/i.test(ua);
+      const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line|BAND|DaumApps/i.test(ua);
+      return { isIOS, isAndroid, isInApp };
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      const btn = document.getElementById("installBtn");
+      if (btn) btn.style.display = "none";
+      closeInstallModal();
+      showToast("앱이 홈 화면에 설치되었습니다!");
+    });
+
+    if (isStandaloneApp()) {
+      const btn = document.getElementById("installBtn");
+      if (btn) btn.style.display = "none";
+    }
+
+    function handleInstallClick() {
+      if (deferredPrompt) {
+        triggerNativeInstall();
+      } else {
+        openInstallModal();
+      }
+    }
+
+    async function triggerNativeInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        deferredPrompt = null;
+        closeInstallModal();
+      }
+    }
+
+    function openInChrome() {
+      const cleanUrl = window.location.href.replace(/^https?:\/\//, "");
+      const scheme = window.location.protocol.replace(":", "") || "https";
+      window.location.href = `intent://${cleanUrl}#Intent;scheme=${scheme};package=com.android.chrome;end`;
+    }
+
+    function copyPageUrl() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast("링크가 복사되었습니다! 크롬이나 사파리 주소창에 붙여넣어 주세요.");
+        }).catch(() => fallbackCopy(url));
+      } else {
+        fallbackCopy(url);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("링크가 복사되었습니다! 크롬이나 사파리에 붙여넣어 주세요.");
+      } catch (e) {
+        showToast("주소창의 링크를 직접 복사해 주세요.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openInstallModal() {
+      const { isIOS, isAndroid, isInApp } = detectEnv();
+      const badge = document.getElementById("modalEnvBadge");
+      const steps = document.getElementById("modalSteps");
+      const actions = document.getElementById("modalActions");
+
+      if (deferredPrompt) {
+        badge.textContent = "✅ 바로 설치 가능한 브라우저입니다";
+        steps.innerHTML = `
+          <p><strong>1.</strong> 아래 <strong>[지금 바로 앱 설치]</strong> 버튼을 누르세요.</p>
+          <p><strong>2.</strong> 설치 팝업에서 <strong>[설치]</strong>를 누르면 바탕화면에 앱 아이콘이 생성됩니다.</p>
+        `;
+        actions.innerHTML = `
+          <button class="btn-modal-primary" onclick="triggerNativeInstall()">📲 지금 바로 앱 설치</button>
+        `;
+      } else if (isInApp && isAndroid) {
+        badge.textContent = "⚠️ 카톡/네이버 등 인앱 브라우저로 접속됨";
+        steps.innerHTML = `
+          <p>현재 앱 내 브라우저에서는 바로 설치가 제한될 수 있습니다.</p>
+          <p><strong>1.</strong> 아래 <strong>[크롬(Chrome)으로 바로 열기]</strong> 버튼을 누르세요.</p>
+          <p><strong>2.</strong> 크롬이 열리면 상단 <strong>[📲 앱 설치]</strong> 또는 우측 상단 메뉴(⋮) → <strong>[앱 설치]</strong>를 눌러주세요.</p>
+        `;
+        actions.innerHTML = `
+          <button class="btn-modal-primary" onclick="openInChrome()">🌐 크롬(Chrome)으로 바로 열기</button>
+          <button class="btn-modal-secondary" onclick="copyPageUrl()">🔗 설치 링크 복사하기</button>
+        `;
+      } else if (isInApp && isIOS) {
+        badge.textContent = "⚠️ 아이폰 인앱 브라우저로 접속됨";
+        steps.innerHTML = `
+          <p><strong>1.</strong> 화면 우측 하단(또는 상단)의 <strong>[공유(□↑)]</strong> 또는 <strong>[다른 브라우저로 열기]</strong>에서 <strong>Safari로 열기</strong>를 선택하세요.</p>
+          <p><strong>2.</strong> Safari로 열리면 하단 <strong>[공유(□↑)]</strong> → <strong>[홈 화면에 추가]</strong>를 누르면 앱처럼 설치됩니다.</p>
+        `;
+        actions.innerHTML = `
+          <button class="btn-modal-primary" onclick="copyPageUrl()">🔗 Safari용 링크 복사하기</button>
+        `;
+      } else if (isIOS) {
+        badge.textContent = "🍎 아이폰 / 아이패드 (Safari)";
+        steps.innerHTML = `
+          <p><strong>1.</strong> 화면 하단의 <strong>[공유(□↑)]</strong> 버튼을 누르세요.</p>
+          <p><strong>2.</strong> 아래로 내려 <strong>[홈 화면에 추가]</strong>를 선택합니다.</p>
+          <p><strong>3.</strong> 우측 상단 <strong>[추가]</strong>를 누르면 바탕화면에 앱으로 설치됩니다.</p>
+        `;
+        actions.innerHTML = `
+          <button class="btn-modal-secondary" onclick="copyPageUrl()">🔗 링크 복사하기</button>
+        `;
+      } else {
+        badge.textContent = "📱 안드로이드 / PC 브라우저";
+        steps.innerHTML = `
+          <p><strong>1.</strong> 브라우저 메뉴(우측 상단 <strong>⋮</strong> 또는 하단 <strong>≡</strong>)를 누르세요.</p>
+          <p><strong>2.</strong> <strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가]</strong>를 선택하면 바탕화면에 앱이 설치됩니다.</p>
+          <p style="font-size:12px; color:var(--muted);">* 삼성 인터넷을 쓰시는 경우 주소창 오른쪽의 다운로드(↓) 아이콘을 눌러도 바로 설치됩니다.</p>
+        `;
+        actions.innerHTML = `
+          <button class="btn-modal-secondary" onclick="copyPageUrl()">🔗 링크 복사하기</button>
+        `;
+      }
+
+      document.getElementById("installModal").classList.add("open");
+    }
+
+    function closeInstallModal() {
+      document.getElementById("installModal").classList.remove("open");
+    }
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString("ko-KR") + "원";
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      const btn = document.getElementById("themeBtn");
+      btn.textContent = document.body.classList.contains("dark") ? "☀️ 일반모드" : "🌙 눈보호";
+    }
+
+    function toggleGuide() {
+      const body = document.getElementById("guideBody");
+      const arrow = document.getElementById("guideArrow");
+      body.classList.toggle("open");
+      arrow.textContent = body.classList.contains("open") ? "접기 ▲" : "펼치기 ▼";
+    }
+
+    function setBundle(type) {
+      bundleType = type;
+      document.querySelectorAll(".seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.bundle === type);
+      });
+      document.getElementById("yojeumOpt").style.display = type === "yojeum" ? "block" : "none";
+      document.getElementById("altteulOpt").style.display = type === "altteul" ? "block" : "none";
+      calculate();
+    }
+
+    function addLine() {
+      if (lines.length >= 5) return;
+      lines.push({ id: nextId++, group: "general", planIdx: 0, contract25: true });
+      renderLines();
+      calculate();
+    }
+
+    function removeLine(id) {
+      if (lines.length <= 1) return;
+      lines = lines.filter(l => l.id !== id);
+      renderLines();
+      calculate();
+    }
+
+    function updateLine(id, field, val) {
+      const line = lines.find(l => l.id === id);
+      if (!line) return;
+      if (field === "group") {
+        line.group = val;
+        line.planIdx = 0;
+        renderLines();
+      } else if (field === "planIdx") {
+        line.planIdx = parseInt(val, 10);
+        renderLines();
+      } else if (field === "contract25") {
+        line.contract25 = val;
+        renderLines();
+      }
+      calculate();
+    }
+
+    function renderLines() {
+      const container = document.getElementById("linesContainer");
+      container.innerHTML = "";
+      lines.forEach((l, idx) => {
+        const planList = PLANS[l.group];
+        const currentPlan = planList[l.planIdx] || planList[0];
+        const afterContract = l.contract25 ? currentPlan.price * 0.75 : currentPlan.price;
+
+        const box = document.createElement("div");
+        box.className = "line-box";
+        box.innerHTML = `
+          <div class="line-header">
+            <span>회선 ${idx + 1} ${idx === 0 ? "(대표)" : ""} · <span id="lineFinal_${l.id}">${fmt(afterContract)}</span>/월</span>
+            ${lines.length > 1 ? `<button class="remove-btn" onclick="removeLine(${l.id})">삭제</button>` : ""}
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>연령대 / 유형</label>
+              <select onchange="updateLine(${l.id}, 'group', this.value)">
+                <option value="child" ${l.group === "child" ? "selected" : ""}>자녀 (만 12세 이하)</option>
+                <option value="teen" ${l.group === "teen" ? "selected" : ""}>청소년 (만 18세 이하)</option>
+                <option value="youth" ${l.group === "youth" ? "selected" : ""}>청년 (만 19~34세)</option>
+                <option value="senior" ${l.group === "senior" ? "selected" : ""}>어르신 (만 65세 이상)</option>
+                <option value="general" ${l.group === "general" ? "selected" : ""}>일반 (성인)</option>
+              </select>
+            </div>
+            <div>
+              <label>요금제 선택</label>
+              <select onchange="updateLine(${l.id}, 'planIdx', this.value)">
+                ${planList.map((p, i) => `<option value="${i}" ${i === l.planIdx ? "selected" : ""}>${p.name} - ${p.price.toLocaleString()}원</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <span><strong>선택약정 25% 할인</strong> ${l.contract25 ? `(-${fmt(currentPlan.price * 0.25)})` : "(미적용)"}</span>
+            <input type="checkbox" ${l.contract25 ? "checked" : ""} onchange="updateLine(${l.id}, 'contract25', this.checked)" />
+          </div>
+          <div class="line-discount-bar" id="lineBundleBar_${l.id}">
+            <span>이 회선 결합 할인액</span>
+            <span id="lineBundle_${l.id}">-0원</span>
+          </div>
+          <div class="plan-detail-box">
+            <div class="plan-detail-row">
+              <span class="plan-detail-k">데이터/속도</span>
+              <span class="plan-detail-v">${currentPlan.data}</span>
+            </div>
+            <div class="plan-detail-row">
+              <span class="plan-detail-k">통화/문자</span>
+              <span class="plan-detail-v">${currentPlan.voice}</span>
+            </div>
+            <div class="plan-detail-row">
+              <span class="plan-detail-k">공유/테더링</span>
+              <span class="plan-detail-v">${currentPlan.share}</span>
+            </div>
+          </div>
+          <div class="benefit-pill">✓ ${currentPlan.note}</div>
+        `;
+        container.appendChild(box);
+      });
+      document.getElementById("lineCountBadge").textContent = `${lines.length}회선`;
+      document.getElementById("addLineBtn").style.display = lines.length >= 5 ? "none" : "block";
+    }
+
+    function calculate() {
+      const inet = parseInt(document.getElementById("internetSelect").value, 10);
+      const tv = parseInt(document.getElementById("tvSelect").value, 10);
+      const stb = parseInt(document.getElementById("stbSelect").value, 10);
+      const wifi = parseInt(document.getElementById("wifiSelect").value, 10);
+      const distMode = document.getElementById("distMode").value;
+      const directChecked = document.getElementById("directDiscountChk").checked;
+
+      const wiredBefore = inet + tv + stb + wifi;
+      let wirelessBefore = 0;
+      let contractDiscTotal = 0;
+
+      lines.forEach(l => {
+        const p = (PLANS[l.group][l.planIdx] || PLANS[l.group][0]).price;
+        wirelessBefore += p;
+        if (l.contract25) {
+          contractDiscTotal += p * 0.25;
+        }
+      });
+
+      const wirelessAfterContract = wirelessBefore - contractDiscTotal;
+      const totalBefore = wiredBefore + wirelessBefore;
+
+      // 유무선 및 무선단독 결합 할인 (VAT 포함)
+      let inetDiscount = 0;
+      let tvDiscount = 0;
+      let mobileBundleDiscount = 0;
+      let bundleModeText = "유무선";
+
+      if (bundleType === "yojeum") {
+        if (inet > 0) {
+          bundleModeText = "유무선";
+          if (inet === 22000) inetDiscount = 4400;
+          else if (inet === 33000) inetDiscount = 11000;
+          else if (inet === 38500) inetDiscount = 13200;
+          if (tv > 0) tvDiscount = 1100;
+
+          const mobileDiscounts = [0, 3500, 7000, 14000, 20000, 24000];
+          mobileBundleDiscount = mobileDiscounts[lines.length] ?? 24000;
+        } else {
+          // 인터넷 미가입 시: 무선끼리만 요즘가족결합 (2회선 이상부터 적용)
+          bundleModeText = lines.length >= 2 ? "무선단독" : "결합미충족";
+          const wirelessOnlyDiscounts = [0, 0, 6000, 15000, 20000, 24000];
+          mobileBundleDiscount = wirelessOnlyDiscounts[lines.length] ?? 24000;
+        }
+      } else if (bundleType === "altteul") {
+        bundleModeText = "알뜰결합";
+        if (inet === 22000) inetDiscount = 4400;
+        else if (inet === 33000) inetDiscount = 11000;
+        else if (inet === 38500) inetDiscount = 13200;
+        if (tv > 0) tvDiscount = 1100;
+        mobileBundleDiscount = 0;
+      }
+
+      // 유선 바로할인 계산 (결합과 중복 할인, VAT 포함 단가)
+      let directDiscount = 0;
+      let directTypeName = "미적용";
+      const isTvStandardOrAbove = tv >= 13200;
+
+      if (inet > 0) {
+        if (isTvStandardOrAbove) {
+          directTypeName = "TV번들";
+          if (inet === 22000) directDiscount = 11000;
+          else if (inet === 33000) directDiscount = 13200;
+          else if (inet === 38500) directDiscount = 14300;
+        } else {
+          directTypeName = "초고속 단독";
+          if (inet === 22000) directDiscount = 3850;
+          else if (inet === 33000) directDiscount = 6600;
+          else if (inet === 38500) directDiscount = 7100;
+        }
+      }
+
+      if (!directChecked) {
+        directDiscount = 0;
+        directTypeName = "미적용";
+      }
+
+      const speedLabel = inet === 22000 ? "100M" : inet === 33000 ? "500M" : inet === 38500 ? "1G" : "미가입";
+      document.getElementById("directDiscountBadge").textContent = `-${fmt(directDiscount)}`;
+      document.getElementById("directDiscountDesc").textContent =
+        inet === 0
+          ? "인터넷 미가입 시 바로할인이 적용되지 않습니다."
+          : directChecked
+            ? `적용 기준: ${directTypeName}(${speedLabel}) → 월 ${fmt(directDiscount)} 추가 할인 (VAT 포함)`
+            : "체크 시 유선 바로할인이 결합 할인과 중복 적용됩니다.";
+
+      // 회선별 결합 할인 배분 (균등 vs 대표 1회선 몰아주기)
+      const lineDiscounts = lines.map(() => 0);
+      if (mobileBundleDiscount > 0) {
+        if (distMode === "focus") {
+          lineDiscounts[0] = mobileBundleDiscount;
+        } else {
+          const base = Math.floor(mobileBundleDiscount / lines.length);
+          const rem = mobileBundleDiscount - base * lines.length;
+          for (let i = 0; i < lines.length; i++) {
+            lineDiscounts[i] = base + (i === 0 ? rem : 0);
+          }
+        }
+      }
+
+      lines.forEach((l, idx) => {
+        const p = (PLANS[l.group][l.planIdx] || PLANS[l.group][0]).price;
+        const afterContract = l.contract25 ? p * 0.75 : p;
+        const finalLine = Math.max(0, afterContract - lineDiscounts[idx]);
+        const elBundleBar = document.getElementById(`lineBundleBar_${l.id}`);
+        const elBundle = document.getElementById(`lineBundle_${l.id}`);
+        const elFinal = document.getElementById(`lineFinal_${l.id}`);
+
+        if (elBundleBar) {
+          elBundleBar.style.display = mobileBundleDiscount > 0 ? "flex" : "none";
+        }
+        if (elBundle) elBundle.textContent = `-${fmt(lineDiscounts[idx])}`;
+        if (elFinal) elFinal.textContent = fmt(finalLine);
+      });
+
+      const wiredDiscount = inetDiscount + tvDiscount + directDiscount;
+      const wiredFinal = Math.max(0, wiredBefore - wiredDiscount);
+      const wirelessFinal = Math.max(0, wirelessAfterContract - mobileBundleDiscount);
+      const totalAfter = wiredFinal + wirelessFinal;
+      const totalDiscount = Math.max(0, totalBefore - totalAfter);
+
+      document.getElementById("beforeTotalTxt").textContent = fmt(totalBefore);
+      document.getElementById("afterTotalTxt").textContent = fmt(totalAfter);
+      document.getElementById("contractDiscTxt").textContent = "-" + fmt(contractDiscTotal);
+      document.getElementById("inetDiscTxt").textContent = "-" + fmt(inetDiscount);
+      document.getElementById("tvDiscTxt").textContent = "-" + fmt(tvDiscount);
+      document.getElementById("directDiscTxt").textContent = "-" + fmt(directDiscount);
+      document.getElementById("directTypeLabel").textContent = directTypeName;
+      document.getElementById("mobileDiscTxt").textContent = "-" + fmt(mobileBundleDiscount);
+      document.getElementById("bundleModeLabel").textContent = bundleModeText;
+      document.getElementById("distLabel").textContent = bundleType === "altteul" ? "미적용" : (distMode === "focus" ? "대표 몰아주기" : "균등 배분");
+
+      document.getElementById("wiredFinalTxt").textContent = fmt(wiredFinal);
+      document.getElementById("wirelessFinalTxt").textContent = fmt(wirelessFinal);
+      document.getElementById("totalDiscountTxt").textContent = "-" + fmt(totalDiscount);
+      document.getElementById("save36Txt").textContent = fmt(totalDiscount * 36);
+      document.getElementById("saveBadge").textContent = `월 ${fmt(totalDiscount)} 절약`;
+      document.getElementById("stickyFinalTxt").textContent = fmt(totalAfter);
+
+      const pct = totalBefore > 0 ? Math.max(10, Math.round((totalAfter / totalBefore) * 100)) : 0;
+      document.getElementById("afterBar").style.width = pct + "%";
+
+      window._lastQuote = {
+        totalBefore, totalAfter, totalDiscount, wiredFinal, wirelessFinal,
+        contractDiscTotal, inetDiscount, tvDiscount, directDiscount, directTypeName,
+        mobileBundleDiscount, lineDiscounts, bundleModeText,
+        inetName: document.getElementById("internetSelect").selectedOptions[0].dataset.name,
+        tvName: document.getElementById("tvSelect").selectedOptions[0].dataset.name
+      };
+    }
+
+    function copyQuote() {
+      const q = window._lastQuote;
+      const bundleNames = { yojeum: "요즘가족결합", altteul: "알뜰한 결합" };
+      const lineDetails = lines.map((l, idx) => {
+        const p = PLANS[l.group][l.planIdx] || PLANS[l.group][0];
+        const disc = q.lineDiscounts[idx] || 0;
+        return `  · 회선${idx + 1}: ${p.name} (${p.data}${l.contract25 ? ", 선약25%" : ""}${disc > 0 ? `, 결합 -${fmt(disc)}` : ""})`;
+      }).join("\n");
+
+      const text = [
+        "[SKT · SK브로드밴드 유무선 결합 견적 (VAT 포함)]",
+        `- 휴대폰 (${lines.length}회선 / 최종 ${fmt(q.wirelessFinal)})`,
+        lineDetails,
+        `- 유선: ${q.inetName} + ${q.tvName} (최종 ${fmt(q.wiredFinal)})`,
+        `- 결합유형: ${bundleNames[bundleType]} (${q.bundleModeText})`,
+        "--------------------------------",
+        `· 선택약정 할인: -${fmt(q.contractDiscTotal)}`,
+        `· 인터넷 결합 할인: -${fmt(q.inetDiscount)}`,
+        `· B tv 결합 할인: -${fmt(q.tvDiscount)}`,
+        `· 유선 바로할인(${q.directTypeName}): -${fmt(q.directDiscount)}`,
+        `· 휴대폰 결합 할인(${q.bundleModeText}): -${fmt(q.mobileBundleDiscount)}`,
+        "--------------------------------",
+        `▶ 할인 전 정상가: ${fmt(q.totalBefore)}`,
+        `▶ 최종 월 납부액: ${fmt(q.totalAfter)} (월 ${fmt(q.totalDiscount)} 절약)`,
+        `▶ 36개월 누적 절약: ${fmt(q.totalDiscount * 36)}`
+      ].join("\n");
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("고객 안내용 견적이 복사되었습니다!");
+      });
+    }
+
+    renderLines();
+    calculate();
+  </script>
+</body>
+</html>

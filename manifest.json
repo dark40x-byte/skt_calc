@@ -1,0 +1,32 @@
+{
+  "name": "부산담당 얼마GO!",
+  "short_name": "부산담당 얼마GO!",
+  "description": "부산담당 유무선 결합 요금 계산과 렌탈·매스 요금 설계 바로가기",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#021033",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "./512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "./mask.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./index.html"
+}
