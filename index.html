@@ -584,7 +584,96 @@
       <a href="https://selecterran-cpu.github.io/HomenService/" target="_blank" rel="noopener noreferrer" aria-label="SK브로드밴드 통합 페이지 (새 창)">SKB 통합 <b>↗</b></a>
     </nav>
 
-    <!-- 1. 무선 회선 -->
+<style>
+[hidden]{display:none!important}
+#tools{display:flex;gap:2px;border-bottom:1px solid var(--border);margin:-5px 0 14px}
+#tools button{font:inherit;font-size:clamp(12px,3.5vw,14px);font-weight:700;padding:11px 0;color:var(--muted);background:none;flex:1;border:none;border-bottom:3px solid transparent;cursor:pointer}
+#tools [aria-pressed=true]{color:var(--primary);border-color:currentColor}
+.uit{font-size:13px;line-height:1.55}
+.uit h2{margin:0;font-size:17px;letter-spacing:-.6px}
+.uit h3{font-size:15px;margin:0 0 6px}
+.uit p{margin:6px 0;color:var(--muted);font-size:12px}
+.uit label{font-size:12px;margin:0}
+.uit :is(input:not([type=checkbox]),select){display:block;font:inherit;font-size:15px;font-weight:500;color:var(--text);width:100%;margin-top:4px;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:9px 8px;height:44px}
+.uit input[type=checkbox]{accent-color:var(--primary);width:17px;height:17px;vertical-align:middle;margin:0 5px 0 0}
+.uit .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.uit .flex{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.uit button{font:inherit;font-weight:bold;cursor:pointer;border:none;border-radius:10px;padding:10px 12px;background:var(--primary-soft);color:var(--primary)}
+.uit .plain{background:transparent;padding:6px;font-size:12px}
+.uit .hero{border-radius:14px;background:#061737;color:white;padding:16px;margin-bottom:12px}
+.hero strong{font-size:23px;letter-spacing:-.6px;color:#8af1dd}
+.hero .pair{border-top:1px solid #ffffff35;margin:12px 0 0;padding-top:12px}
+.hero small{color:#c7d8f2;display:block;font-size:12px}
+.hero b{font-size:15px;display:block}
+.uit summary{cursor:pointer;font-weight:bold;padding:5px 0}
+.uit .row{display:flex;justify-content:space-between;gap:8px;margin:7px 0}
+.uit .row b{white-space:nowrap}
+.uit .chip{font-size:12px;background:var(--primary-soft);color:var(--primary);border-radius:8px;padding:6px 9px;margin:8px 0}
+.uit .action{background:#3152d0;color:white;width:100%;padding:13px}
+.uit textarea{font:inherit;line-height:1.65;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;width:100%;padding:10px;resize:vertical;margin:8px 0}
+.uit table{width:100%;text-align:center;border-collapse:collapse;font-size:12px}
+.uit th,.uit td{padding:8px 0;border-bottom:1px solid var(--border)}
+.uit th{background:var(--primary-soft)}
+.uit .barline{background:var(--border);height:7px;border-radius:8px;overflow:hidden}
+.barline i{display:block;height:100%;background:#97a6bc}
+.uit .head{margin-bottom:12px}
+.uit .switch{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.switch button{padding:8px 10px;font-size:12px}
+.switch [aria-pressed=true]{background:#3152d0;color:white}
+.matchRow{display:grid;grid-template-columns:45px 1fr auto;gap:4px;font-size:12px;padding:9px 0;border-top:1px solid var(--border)}
+.matchRow small{display:block;color:var(--muted);font-size:11px}#skMatchData,#upTable{font-size:11px}.matchRow b{color:var(--primary)}
+</style>
+<nav id="tools" aria-label="UIT 상담 도구">
+<button aria-pressed="true">UIT 계산기</button><button>타사 비교</button><button>3사 요금표</button><button>결합 혜택</button>
+</nav>
+<section id="compare" class="uit" hidden>
+<form id="compareForm" class="card">
+<div class="flex head"><h2>현재 요금과 비교</h2><button type="reset" class="plain">초기화</button></div>
+<label>비교 범위<select id="scopePick"><option value="one">휴대폰 1회선 · 요금제 추천</option><option value="all">전체 요금 · UIT 계산기 구성</option></select></label>
+<div class="pair">
+<label>현재 통신사<select id="carrier"><option>KT</option><option>LG U+</option><option>알뜰폰</option><option>SKT</option><option>기타</option></select></label>
+<label><span id="billTitle">월 실납부액 (원)</span><input id="bill" type="text" inputmode="numeric" maxlength="11" placeholder="예) 89,000" autocomplete="off"></label>
+</div>
+<div id="uplus" hidden style="border:1px solid var(--border);padding:12px;border-radius:12px;margin-bottom:10px">
+<div class="flex"><strong id="carrierTitle"></strong><span class="badge" id="matches"></span></div>
+<div class="pair" style="grid-template-columns:1.55fr 1fr;gap:6px;margin:8px 0">
+<label>요금제 검색<input id="lookup" type="search" autocomplete="off" placeholder="이름 · 용량 · 요금"></label>
+<label>비교 유형<select id="category"></select></label></div>
+<label><select id="upPlan" aria-label="이용 요금제 선택"></select></label>
+<div id="upDetails" hidden>
+<div class="chip"><b id="upFee"></b><div id="alias"></div></div>
+<div style="border-left:3px solid #13b6a1;padding:4px 9px;margin-bottom:9px"><b id="skMatch"></b><div id="skMatchData"></div><small>비교 유형은 예시입니다. 아래 고객 유형을 실제 연령에 맞게 확인하세요.</small></div>
+<label>비교할 금액<select id="upMode"><option value="actual">실제 청구액 직접 입력</option><option value="base">기본료로 추정</option><option value="contract">선택약정 25%만 가정</option></select></label>
+<p id="upInfo"></p><a id="sourceLink" style="color:var(--primary);font-size:12px" target="_blank" rel="noopener noreferrer"></a>
+</div>
+<details id="listDetails" style="margin-top:7px"><summary id="listTitle"></summary>
+<div style="max-height:315px;overflow:auto"><table><thead><tr><th style="width:41%">상품 선택</th><th>기본료</th><th>SKT 대응</th></tr></thead><tbody id="upTable"></tbody></table></div>
+<p>2026.12.18 조사 · 월정액, 부가세 포함. 기존 고객용과 가입이 종료된 상품을 포함합니다. 검색 결과는 가입 가능 여부를 보장하지 않습니다. 연령별 추가 데이터, 기간 한정 혜택 및 가족결합은 미반영입니다.</p></details>
+</div>
+<p id="billHint"></p>
+<div id="solo">
+<div class="pair"><label>고객 유형<select id="agePick"></select></label>
+<label>월 실사용량 (GB)<input id="usage" type="number" min="0" max="9999" step="any" inputmode="decimal" placeholder="선택 입력"></label></div>
+<label>우선 조건<select id="priority"><option value="low">기본 데이터 충족 · 최저가</option><option value="unlimited">속도 제한 없는 무제한</option><option value="ott">OTT 혜택 포함</option></select></label>
+<details id="options"><summary id="conditions"></summary>
+<label style="display:block;padding:10px 0"><input type="checkbox" id="agreement" checked>선택약정 25% 적용 가능</label>
+<div class="pair"><label>결합 휴대폰 수<select id="members"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>SK 인터넷 결합<select id="hasNet"><option value="0">없음</option><option value="1">있음</option></select></label></div>
+<p>요즘가족결합 월 할인액을 균등 배분합니다. 비교 대상은 대표 휴대폰 1회선입니다.</p>
+</details></div>
+<div id="family" hidden><div id="config" class="chip"></div><button type="button" onclick="openTool(0)">UIT 구성 변경</button></div>
+</form>
+<div id="analysisBox" aria-live="polite"></div>
+<div class="card" id="noticeBox" hidden><h3>고객 안내문</h3><textarea readonly aria-label="고객 안내문" id="messageText" rows="7"></textarea><button class="action" onclick="copyMessage()">문자 · 카카오톡 안내문 복사</button></div>
+<p>SKT 추천은 기존 얼마GO에 등록된 24개 항목 기준입니다. 가입 가능 여부와 할인 조건은 상담 시 확인하세요. 단말 할부금·위약금·설치비·사은품은 제외합니다.</p>
+</section>
+<section class="uit" id="catalog" hidden><h2>SKT 기준 3사 요금표</h2><p>SKT 24개 항목에 맞춘 비교 예시입니다. 월 기본료와 기본 데이터 중심으로 선정했으며 가입 연령·소진 후 속도·혜택은 다를 수 있습니다.</p><div class="switch" id="groups"></div><div id="plansList"></div></section>
+<section class="uit" id="benefits" hidden><div class="card"><h2>요즘가족결합</h2><p>휴대폰 전체 월 할인액 · 인터넷 결합 여부별 비교</p><table><thead><tr><th>회선 수</th><th>무선만</th><th>인터넷 결합</th></tr></thead><tbody id="benefitsRows"></tbody></table><p>UIT 계산기에서 균등 배분 또는 대표 회선 할인을 선택할 수 있습니다.</p></div>
+<div class="card"><h3>선택약정 25%</h3>대상 휴대폰 기본료에서 25%를 할인합니다. 월 69,000원 기준 17,250원이 할인돼 결합 전 51,750원입니다.</div>
+<div class="card"><h3>인터넷 · B tv</h3><p>기존 UIT 계산기 기준 · 월 할인액</p><table><tr><th>인터넷</th><th>결합 할인</th><th>바로할인 단독 / 번들</th></tr><tr><td>100M</td><td>4,400원</td><td>3,850 / 11,000원</td></tr><tr><td>500M</td><td>11,000원</td><td>6,600 / 13,200원</td></tr><tr><td>1G</td><td>13,200원</td><td>7,100 / 14,300원</td></tr></table><p>인터넷과 B tv 결합 시 TV 월 1,100원 할인. 바로할인 번들 기준은 B tv 스탠다드 이상입니다. 알뜰한 결합은 휴대폰 결합 할인을 제외합니다.</p></div>
+<button class="action" onclick="openTool(0)">내 구성으로 계산하기</button></section>
+<section id="normal">
+
     <div class="card">
       <div class="card-title">
         <span>📱 SKT 휴대폰 회선 & 상세 혜택</span>
@@ -778,6 +867,7 @@
         </div>
       </div>
     </div>
+    </section>
     <a class="more" href="https://selecterran-cpu.github.io/HomenService/" target="_blank" rel="noopener noreferrer">SK브로드밴드 통합 페이지 ↗</a>
   </div>
 
@@ -1170,12 +1260,12 @@
           else if (inet === 38500) inetDiscount = 13200;
           if (tv > 0) tvDiscount = 1100;
 
-          const mobileDiscounts = [0, 3500, 7000, 14000, 20000, 24000];
+          const mobileDiscounts = onNet;
           mobileBundleDiscount = mobileDiscounts[lines.length] ?? 24000;
         } else {
           // 인터넷 미가입 시: 무선끼리만 요즘가족결합 (2회선 이상부터 적용)
           bundleModeText = lines.length >= 2 ? "무선단독" : "결합미충족";
-          const wirelessOnlyDiscounts = [0, 0, 6000, 15000, 20000, 24000];
+          const wirelessOnlyDiscounts = offNet;
           mobileBundleDiscount = wirelessOnlyDiscounts[lines.length] ?? 24000;
         }
       } else if (bundleType === "altteul") {
@@ -1316,6 +1406,164 @@
         showToast("고객 안내용 견적이 복사되었습니다!");
       });
     }
+
+const byId=id=>document.getElementById(id);
+const groupLabel={general:'일반',youth:'청년',senior:'어르신',teen:'청소년',child:'어린이'};
+const ages={general:'일반 요금제',youth:'만 19~34세',senior:'만 65세 이상',teen:'만 18세 이하',child:'만 12세 이하'};
+const offNet=[0,0,6000,15000,20000,24000],onNet=[0,3500,7000,14000,20000,24000];
+const tabs=[...document.querySelectorAll('#tools button')];
+function openTool(i){
+ ['normal','compare','catalog','benefits'].forEach((id,k)=>{byId(id).hidden=i!==k;tabs[k].setAttribute('aria-pressed',i===k)});
+ document.querySelector('.sticky-bar').hidden=i!==0;
+ if(i===1) refreshCompare();
+ window.scrollTo(0,0);
+}
+tabs.forEach((el,i)=>el.onclick=()=>openTool(i));
+byId('benefitsRows').innerHTML=onNet.slice(1).map((n,i)=>'<tr><td>'+(i+1)+'회선</td><td>'+fmt(offNet[i+1])+'</td><td>'+fmt(n)+'</td></tr>').join('');
+for(const key of Object.keys(groupLabel)){
+ byId('agePick').add(new Option(groupLabel[key],key));
+ const b=document.createElement('button');b.textContent=groupLabel[key];b.dataset.key=key;b.onclick=()=>catalogFor(key);byId('groups').append(b);
+}
+function row(a,b){return '<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'}
+function catalogFor(key){
+ for(const b of byId('groups').children)b.setAttribute('aria-pressed',b.dataset.key===key);
+ byId('plansList').innerHTML='<p>'+ages[key]+' · '+PLANS[key].length+'개 상품</p>'+PLANS[key].map((p,i)=>'<div class="card"><h3>'+p.name+'</h3>'+row('기본료 → 선택약정',fmt(p.price)+' → '+fmt(.75*p.price))+'<div class="chip">'+p.data+'</div>'+matchRows(key,i)+'<details><summary>통화 · 공유 · 혜택</summary><p>'+p.voice+'</p><p>'+p.share+'</p>'+p.note+'</details></div>').join('');
+}
+
+
+const catalog={"KT": [["베이직 1.4GB", 33000, "1.4GB · 소진 후 최대 400Kbps", false, "일반", 0, "general", 0, "통합"], ["베이직 4GB", 37000, "4GB · 소진 후 최대 400Kbps", false, "일반", 0, "general", 1, "통합"], ["베이직 10GB", 50000, "10GB · 소진 후 최대 400Kbps", false, "일반", 0, "general", 2, "통합"], ["베이직 14GB", 55000, "14GB · 소진 후 최대 1Mbps", false, "일반", 0, "general", 3, "통합"], ["베이직 110GB", 69000, "110GB · 소진 후 최대 5Mbps", false, "일반", 0, "general", 4, "통합"], ["초이스90", 90000, "무제한", false, "일반", 0, "general", 5, "통합"], ["초이스 더블", 120000, "무제한", false, "일반", 0, "general", 6, "통합"], ["초이스130", 130000, "무제한", false, "일반", 0, "general", 7, "통합"], ["베이직 7GB", 45000, "7GB · 소진 후 최대 400Kbps", false, "청년", 0, "youth", 0, "통합"], ["5G 슬림 10GB", 50000, "10GB · 소진 후 최대 400Kbps", false, "청년", 0, "youth", 1, "기존 5G"], ["5G 심플 110GB", 69000, "110GB · 소진 후 최대 5Mbps", false, "청년", 0, "youth", 2, "기존 5G"], ["5G Y 베이직", 80000, "무제한", false, "청년", 0, "youth", 3, "기존 5G"], ["초이스110", 110000, "무제한", false, "청년", 0, "youth", 4, "통합"], ["시니어 베이직", 33000, "2GB", false, "어르신", 1, "senior", 0, "LTE"], ["5G 시니어 C형", 41000, "8GB", false, "어르신", 0, "senior", 1, "기존 5G"], ["5G 시니어 A형", 44000, "10GB", false, "어르신", 0, "senior", 2, "기존 5G"], ["5G 시니어 베이직", 49000, "15GB", false, "어르신", 0, "senior", 3, "기존 5G"], ["5G 슬림 7GB", 45000, "7GB · 소진 후 최대 400Kbps", false, "청소년", 0, "teen", 0, "기존 5G"], ["5G Y틴", 47000, "10GB", false, "청소년", 0, "teen", 1, "기존 5G"], ["베이직 21GB", 58000, "21GB · 소진 후 최대 1Mbps", false, "청소년", 0, "teen", 2, "통합"], ["베이직80", 80000, "무제한", false, "청소년", 0, "teen", 3, "통합"], ["키즈 24", 24000, "1.5GB", false, "어린이", 0, "child", 0, "연령·전용"], ["키즈 28", 28000, "3GB", false, "어린이", 0, "child", 1, "연령·전용"], ["키즈 38", 38000, "5GB", false, "어린이", 0, "child", 2, "연령·전용"]], "LG U+": [["데이터플랜1.5GB", 33000, "1.5GB · 소진 후 최대 400Kbps", false, "일반", 2, "general", 0, "통합"], ["데이터플랜5GB", 37000, "5GB · 소진 후 최대 400Kbps", false, "일반", 2, "general", 1, "통합"], ["데이터플랜9GB", 47000, "9GB · 소진 후 최대 400Kbps", false, "일반", 2, "general", 2, "통합"], ["데이터플랜14GB", 55000, "14GB · 소진 후 최대 1Mbps", false, "일반", 2, "general", 3, "통합"], ["데이터플랜125GB", 70000, "125GB · 소진 후 최대 5Mbps", false, "일반", 2, "general", 4, "통합"], ["데이터플랜MAX", 85000, "무제한", false, "일반", 2, "general", 5, "통합"], ["플러스플랜115", 115000, "무제한", false, "일반", 2, "general", 6, "통합"], ["플러스플랜130", 130000, "무제한", false, "일반", 2, "general", 7, "통합"], ["유쓰 5G 미니", 37000, "9GB+최대 400Kbps", false, "청년", 4, "youth", 0, "기존 5G"], ["유쓰 5G 슬림+", 47000, "15GB+최대 400Kbps", false, "청년", 4, "youth", 1, "기존 5G"], ["데이터플랜150GB", 75000, "150GB · 소진 후 최대 5Mbps", false, "청년", 2, "youth", 2, "통합"], ["플러스플랜95", 95000, "무제한", false, "청년", 2, "youth", 3, "통합"], ["플러스플랜105", 105000, "무제한", false, "청년", 2, "youth", 4, "통합"], ["LTE 데이터 시니어 33", 33000, "1.7GB", false, "어르신", 4, "senior", 0, "LTE"], ["5G 라이트 시니어", 45000, "8GB", false, "어르신", 2, "senior", 1, "기존 5G"], ["5G 시니어 A형", 45000, "10GB+최대 1Mbps", false, "어르신", 4, "senior", 2, "기존 5G"], ["5G 라이트+", 55000, "14GB+최대 1Mbps", false, "어르신", 4, "senior", 3, "기존 5G"], ["추가 요금 걱정 없는 데이터 청소년 49", 49000, "6GB+1Mbps", false, "청소년", 5, "teen", 0, "LTE"], ["5G 라이트 청소년", 45000, "8GB+최대 1Mbps", false, "청소년", 4, "teen", 1, "기존 5G"], ["데이터플랜24GB", 59000, "24GB · 소진 후 최대 1Mbps", false, "청소년", 2, "teen", 2, "통합"], ["5G 프리미어 에센셜", 85000, "무제한", false, "청소년", 4, "teen", 3, "기존 5G"], ["LTE 청소년 19", 20900, "500MB", false, "어린이", 4, "child", 0, "LTE"], ["5G 키즈 29", 29000, "3.3GB+최대 400Kbps", false, "어린이", 4, "child", 1, "기존 5G"], ["5G 키즈 39", 39000, "5.5GB+최대 1Mbps", false, "어린이", 4, "child", 2, "기존 5G"]]};
+const refs=[["KT 5G 서비스 이용약관 · 2026.11","https://corp.kt.com/attach/board/BS00000005/10192/KT%2B5G%2B%EC%84%9C%EB%B9%84%EC%8A%A4%2B%EC%9D%B4%EC%9A%A9%EC%95%BD%EA%B4%80%2B%EC%A0%84%EB%AC%B8.pdf"],["KT WCDMA 서비스 이용약관 · LTE 요금표 · 2026.12","https://corp.kt.com/attach/board/BS00000005/10038/KT%2BWCDMA%2B%EC%84%9C%EB%B9%84%EC%8A%A4%2B%EC%9D%B4%EC%9A%A9%EC%95%BD%EA%B4%80.pdf"],["LG U+ 이동전화 이용약관 · 2026.11","https://www.lguplus.com/uhdc/fo/fcmm/comm/file/v1?fileName=20261116-100812-625-dygdPN13.pdf&filePath=%2Ffile%2Fdown%2FindvPrvs%2F&policy=public-file"],["LG U+ 플러스플랜125","https://www.lguplus.com/mobile/plan/mplan/5g-all/5g-unlimited/Z202605355"],["LG U+ 혜택 및 가입 종료 공지","https://www.lguplus.com/support/service/notice/2000053617"],["LG U+ LTE 가입 종료 공지","https://www.lguplus.com/support/service/notice/2000036009"],["LG U+ 데이터 요금제 안내","https://www.lguplus.com/mobile/plan/addon/addon-data/Z202211247"]]
+;
+const pairAt=(c,k,j)=>catalog[c].find(v=>v[6]===k&&v[7]===j);
+function matchRows(k,j){
+ return ['KT','LG U+'].map(c=>{
+ const v=pairAt(c,k,j);
+ return '<div class="matchRow"><b>'+c+'</b><div>'+v[0]+'<small>'+v[2]+'</small></div><strong>'+fmt(v[1])+'</strong></div>';
+ }).join('');
+}
+catalogFor('general');
+const pick=byId('upPlan'),basis=byId('upMode'),billInput=byId('bill'),filter=byId('lookup'),category=byId('category');
+let lastContext='',lastPlan='',priorMode='actual',lastFilter='';
+const aliasMap={'플러스플랜130':'5G 시그니처','플러스플랜115':'5G 프리미어 슈퍼','플러스플랜105':'5G 프리미어 플러스'};
+const norm=s=>String(s).toLowerCase().replace(/플러스(?=$)/,'+').replace(/[\s,·()]/g,'');
+function drawList(carrier,reset){
+ const data=catalog[carrier];
+ if(reset){
+  filter.value='';lastFilter='';pick.value='';category.replaceChildren(new Option('전체',''));
+  for(const group of new Set(data.map(p=>p[4])))category.add(new Option(group,group));
+  byId('listDetails').open=false;
+ }
+ const term=norm(filter.value),sig=[carrier,term,category.value].join('|');
+ if(sig===lastFilter)return;
+ lastFilter=sig;
+ const rows=byId('upTable'),prev=pick.value;
+ rows.replaceChildren();pick.replaceChildren(new Option('요금제 선택 또는 직접 입력',''));
+ let count=0;
+ data.forEach(([name,price,d,blocked,g],i)=>{
+  if(category.value&&category.value!==g)return;
+  const sk=PLANS[data[i][6]][data[i][7]];const key=[sk.name,name,aliasMap[name]||'',g,d,price,fmt(price),name.replace('유쓰','청년'),name.replace('플러스','+'),'순 '+name.split('유선무선 ').pop(),name.replace('5G ','')].map(norm);
+  if(term&&!key.some(x=>x.includes(term))&&!filter.value.trim().split(/\s+/).every(token=>key.some(k=>k.includes(norm(token)))))return;
+  count++;
+  pick.add(new Option(name+' · '+fmt(price),String(i)));
+  const r=rows.insertRow(),btn=document.createElement('button');
+  btn.type='button';btn.style='font-size:12px;text-align:left;width:100%;padding:7px;overflow-wrap:anywhere';btn.textContent=name;
+  btn.onclick=()=>{pick.value=String(i);byId('listDetails').open=false;refreshCompare();pick.scrollIntoView({block:'center'})};
+  r.insertCell().append(btn);r.insertCell().textContent=fmt(price);r.insertCell().textContent=sk.name;
+ });
+ if(prev!==''&&[...pick.options].some(o=>o.value===prev))pick.value=prev;
+ if(!count)pick.options[0].text='검색 결과 없음 · 직접 입력';
+ byId('matches').textContent=count+' / '+data.length+'건';
+ byId('carrierTitle').textContent=carrier+' 대표 요금제';
+ byId('listTitle').textContent=count?'SKT 대응표에서 선택 · '+count+'건':'다른 이름이나 금액으로 검색하세요';
+}
+function refreshCompare(){
+ const all=byId('scopePick').value==='all', q=window._lastQuote;
+ const box=byId('analysisBox'),msg=byId('messageText'),carrier=byId('carrier').value;
+ byId('solo').hidden=all;byId('family').hidden=!all;
+ byId('noticeBox').hidden=true;msg.value='';
+ byId('billHint').textContent=(all?'아래 구성과 동일한 범위의 월 합계를':'휴대폰 1회선의 할인 후 통신료만')+' 입력하세요. 할부금과 부가서비스는 제외합니다.';
+ const context=carrier+all;
+ const changed=context!==lastContext;
+ if(changed){billInput.value='';pick.value='';basis.value='actual';lastContext=context}
+ const hasList=!all&&!!catalog[carrier];
+ byId('uplus').hidden=!hasList;
+ if(hasList)drawList(carrier,changed);
+ const plan=hasList&&pick.value!==''?catalog[carrier][+pick.value]:null;
+ if(pick.value!==lastPlan){
+   basis.value='actual';lastPlan=pick.value;
+   if(plan){byId('agePick').value=plan[6];byId('priority').value='low'}
+ }
+ const refPlan=plan?PLANS[plan[6]][plan[7]]:null;
+ if(plan){
+  byId('skMatch').textContent='SKT '+refPlan.name+' · '+fmt(refPlan.price);
+  byId('skMatchData').textContent=ages[plan[6]]+' / '+refPlan.data;
+ }
+ byId('upDetails').hidden=!plan;
+ basis.options[2].disabled=!!plan?.[3];
+ if(!plan||plan[3]&&basis.value==='contract')basis.value='actual';
+ const estimate=basis.value!=='actual';
+ if(priorMode!==basis.value){billInput.value='';priorMode=basis.value}
+ billInput.readOnly=estimate;
+ byId('billTitle').textContent=estimate?'월 추정액 (원)':'월 실납부액 (원)';
+ const source=estimate?(basis.value==='base'?'기본료 기준 추정':'선택약정 25% 가정'):'실납부액';
+ if(plan){
+  byId('upFee').textContent=plan[0]+' · '+fmt(plan[1])+' · '+plan[2];
+  byId('sourceLink').textContent=refs[plan[5]][0]+' ↗';
+  byId('sourceLink').href=refs[plan[5]][1];
+  byId('alias').textContent=aliasMap[plan[0]]?'이전 이름 · '+aliasMap[plan[0]]:'';
+  byId('upInfo').textContent=estimate?'결합·추가 할인 제외 추정액입니다. 실제 청구액과 약정 할인 대상 여부를 확인하세요.':'상단에 할인 후 실납부액을 입력하세요. 모르면 위에서 추정 기준을 선택하세요.';
+  if(estimate)billInput.value=(Math.round(plan[1]*(basis.value==='base'?1:0.75))).toLocaleString('ko-KR');
+ }
+ if(hasList)byId('billHint').textContent='고객 유형을 확인하세요. 실사용량을 입력하면 해당 유형에서 조건에 맞는 최저 기본료를 다시 찾습니다.';
+ const current=billInput.value.trim(),fee=Number(current.replaceAll(',',''));
+ const valid=/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(current)&&fee<=99999999;
+ const compareLabel=carrier+(plan?' '+plan[0]:'')+' '+source;
+ const group=byId('agePick').value, usage=byId('usage'), gb=usage.valueAsNumber;
+ const contract=byId('agreement').checked,count=+byId('members').value,net=+byId('hasNet').value,priority=byId('priority').value;
+ const bundle=(net?onNet:offNet)[count],disc=Math.floor(bundle/count)+bundle%count;
+ byId('conditions').textContent=(contract?'선택약정 25%':'선택약정 없음')+' · '+(net?'인터넷 결합':'무선')+' '+count+'회선';
+ let title,detail,amount,description,condition,fixed=false;
+ const stop=t=>box.innerHTML='<div class="card">'+t+'</div>';
+ if(all){
+  title='SKT · SKB 전체 월 요금';amount=q.totalAfter;
+  description='휴대폰 '+lines.length+'회선 · 인터넷 '+q.inetName+' · TV '+q.tvName;
+  condition=(bundleType==='yojeum'?'요즘가족결합':'알뜰한 결합')+' 기준, 선택약정 할인 '+fmt(q.contractDiscTotal)+', 바로할인 '+fmt(q.directDiscount);
+  byId('config').textContent=description+' / 월 '+fmt(amount);
+  detail='<h3>UIT 계산기 구성</h3>'+lines.map((l,i)=>row((i+1)+'회선 · '+PLANS[l.group][l.planIdx].name,l.contract25?'선약 25%':'선약 없음')).join('')+row('휴대폰 합계',fmt(q.wirelessFinal))+row('인터넷 · TV · 장비 합계',fmt(q.wiredFinal))+'<p>'+condition+'</p>';
+ }else{
+  if(usage.validity.badInput||usage.value!==''&&!usage.validity.valid)return stop('데이터 사용량을 0~9,999GB로 입력하세요.');
+  fixed=priority==='low'&&!Number.isFinite(gb)&&refPlan&&group===plan[6];
+  if(!fixed&&priority==='low'&&!Number.isFinite(gb))return stop('월 데이터 사용량을 입력하면 '+groupLabel[group]+' 요금제에서 추천 상품을 찾습니다.');
+  const match=fixed?[refPlan]:PLANS[group].filter(p=>{
+   const unlimited=p.data.includes('완전 무제한');
+   if(priority==='unlimited')return unlimited;
+   if(priority==='ott')return p.note.includes('OTT')&&unlimited;
+   return unlimited||Number(p.data.match(/([\d.]+)GB/)[1])>=gb;
+  }).sort((a,b)=>a.price-b.price);
+  if(!match.length)return stop('등록된 '+groupLabel[group]+' 요금제 중 조건을 충족하는 상품이 없습니다. 일반 요금제의 가입 가능 여부도 확인해 주세요.');
+  const p=match[0],sale=contract?p.price*.25:0;
+  amount=p.price-sale-disc;title=p.name;
+  description=p.name+' · '+p.data+(fixed?' (대표 비교 예시, 실사용량 및 가입 조건 확인 필요)':'');
+  condition=(contract?'선택약정 25%':'선택약정 미적용')+(bundle?', '+(net?'인터넷 포함 ':'무선 ')+count+'회선 결합 균등 배분 (대표 회선 할인 '+fmt(disc)+')':', 결합 할인 없음');
+  detail=(fixed?'<h3>SKT 대응 요금제</h3><p>실사용량 미입력 · 데이터와 연령 조건을 확인하세요.':('<h3>SKT 추천 근거</h3><p>'+ages[group]+' · '+(priority==='low'?gb+'GB 이상':priority==='ott'?'OTT 선택 가능':'완전 무제한')+' 중 기본료 최저'))+'</p><div class="chip">'+p.data+'</div>'+row('월 기본료',fmt(p.price))+row('선택약정','−'+fmt(sale))+row('대표 회선 결합 할인','−'+fmt(disc))+'<p>'+p.share+' · '+p.note+'</p>'+(match.length>1?'<details><summary>다음 후보 보기</summary>'+match.slice(1,3).map(x=>row(x.name,fmt(x.price*(contract ? .75 : 1)-disc))+'<p>'+x.data+' · '+x.note+'</p>').join('')+'</details>':'');
+ }
+ const diff=fee-amount, change=diff>0?'절감':diff<0?'증가':'동일',delta=n=>diff?fmt(Math.abs(diff)*n)+' '+change:'동일';
+ const bar=(label,n,color)=>row(label,fmt(n))+'<div class="barline"><i style="width:'+100*n/Math.max(fee,amount,1)+'%;background:'+color+'"></i></div>';
+ box.innerHTML='<div class="hero"><small>'+(all?'전체 구성':fixed?'SKT 대응 예시':'SKT 추천')+' · 월 예상액'+(estimate?' / '+carrier+' 추정 비교':'')+'</small><div class="flex"><h2>'+title+'</h2><strong>'+fmt(amount)+'</strong></div>'+(valid?'<div class="pair" style="color:'+(diff<0?'#ffb382':'#98f5e1')+'"><div><small>월 차액</small><b>'+delta(1)+'</b></div><div><small>연간 차액</small><b>'+delta(12)+'</b></div></div>':'<small>'+(current?'월 납부액을 숫자로 확인해 주세요.':'현재 납부액을 입력하면 차액이 표시됩니다.')+'</small>')+'</div>'+(valid?'<div class="card">'+bar(compareLabel,fee,'#97a6bc')+bar(all?'SKT · SKB 예상':'SKT 예상',amount,'#3458db')+'<p>동일한 조건이 12개월 유지되는 경우입니다.</p></div>':'')+'<div class="card">'+detail+'</div>';
+ if(valid){
+ msg.value=['안녕하세요, 고객님. 상담하신 통신요금 비교 결과입니다.',compareLabel+' 월 '+fmt(fee)+' → '+(all?'SKT · SKB':'SKT')+' 예상 월 '+fmt(amount),description,condition,estimate?carrier+' 결합·추가 할인 제외 추정치입니다. 실제 청구액과 차이가 날 수 있습니다.':'현재 청구액 기준입니다.','월 '+delta(1)+' / 연간 '+delta(12)+' (12개월 동일 조건)','부가세 포함 예상액이며 단말 할부금·위약금·설치비 등은 제외됩니다. 실제 요금은 가입 및 할인 조건에 따라 달라질 수 있습니다.'].join('\n');
+ byId('noticeBox').hidden=false;
+ }
+}
+async function copyMessage(){
+ const field=byId('messageText');
+ try{await navigator.clipboard.writeText(field.value);showToast('안내문을 복사했습니다.')}
+ catch{field.focus();field.select();showToast('선택된 안내문을 직접 복사해 주세요.')}
+}
+byId('compareForm').oninput=refreshCompare;
+byId('compareForm').onchange=refreshCompare;
+byId('compareForm').onsubmit=e=>{e.preventDefault();refreshCompare()};
+byId('compareForm').onreset=()=>setTimeout(()=>{lastContext='';byId('options').open=false;refreshCompare()},0);
 
     renderLines();
     calculate();
